@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Assessment from './Assessment.jsx'
 import { supabase } from '../lib/supabase.js'
 
 export default function ParticipantPage({ timed = true }) {
   const storageKey = `active-assessment:${timed ? 'timed' : 'untimed'}`
+  const finishAssessment = useCallback(() => window.localStorage.removeItem(storageKey), [storageKey])
   const [id, setId] = useState('')
   const [started, setStarted] = useState(false)
   const [sessionId, setSessionId] = useState('')
@@ -56,12 +57,19 @@ export default function ParticipantPage({ timed = true }) {
     setStarting(true)
     setStartError('')
     const newSessionId = window.crypto.randomUUID()
-    const { error } = await supabase.rpc('start_assessment', {
-      p_session_id: newSessionId,
-      p_participant_id: id.trim(),
-      p_mode: timed ? 'timed' : 'untimed',
-      p_total_questions: 80,
-    })
+    let error
+    try {
+      ({ error } = await supabase.rpc('start_assessment', {
+        p_session_id: newSessionId,
+        p_participant_id: id.trim(),
+        p_mode: timed ? 'timed' : 'untimed',
+        p_total_questions: 80,
+      }))
+    } catch (requestError) {
+      setStarting(false)
+      setStartError(requestError instanceof Error ? requestError.message : 'Could not start the assessment. Check the connection and try again.')
+      return
+    }
     setStarting(false)
     if (error) {
       const message = error.message ?? ''
@@ -84,7 +92,7 @@ export default function ParticipantPage({ timed = true }) {
     <section className="flex h-full min-h-0 w-full items-stretch justify-center">
         <div className="relative flex h-full min-h-0 w-full max-w-[920px] items-stretch justify-center overflow-hidden bg-white max-[480px]:min-h-0 min-[700px]:rounded-[20px] min-[700px]:border min-[700px]:border-[#e6e9ef] min-[700px]:shadow-[0_14px_44px_#17243b12]">
         {started ? (
-          <Assessment timed={timed} sessionId={sessionId} onComplete={() => window.localStorage.removeItem(storageKey)} />
+          <Assessment timed={timed} sessionId={sessionId} onComplete={finishAssessment} />
         ) : resuming ? (
           <div className="flex min-h-inherit w-full items-center justify-center text-sm text-slate-500">Restoring your assessment...</div>
         ) : (

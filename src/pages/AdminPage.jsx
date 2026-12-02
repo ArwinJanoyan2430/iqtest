@@ -6,13 +6,12 @@ export default function AdminPage() {
   const [session, setSession] = useState(null)
   const [username, setUsername] = useState('admin')
   const [password, setPassword] = useState('admin123')
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(Boolean(supabase))
   const [signingIn, setSigningIn] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
   useEffect(() => {
     if (!supabase) {
-      setLoading(false)
       return undefined
     }
 

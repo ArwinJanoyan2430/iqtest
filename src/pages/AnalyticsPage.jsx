@@ -3,6 +3,17 @@ import { supabase } from '../lib/supabase.js'
 
 const spreadsheetUrl = 'https://docs.google.com/spreadsheets/d/1-FgD8z_rhi-cB51CUBOVy0PfmpucXfJb_HmegXX4W54/edit'
 
+function uniqueSubjects(sessions) {
+  const sessionsByParticipant = new Map()
+  sessions.forEach((session) => {
+    const current = sessionsByParticipant.get(session.participant_id)
+    if (!current || session.status === 'complete' || current.status !== 'complete') {
+      sessionsByParticipant.set(session.participant_id, session)
+    }
+  })
+  return [...sessionsByParticipant.values()]
+}
+
 export default function AnalyticsPage({ sessions, loading, error }) {
   const [selectedSessionId, setSelectedSessionId] = useState(null)
   const [sheetSyncState, setSheetSyncState] = useState({ sessionId: null, busy: false, message: '', isError: false })
@@ -40,7 +51,7 @@ export default function AnalyticsPage({ sessions, loading, error }) {
   }
 
   function renderGroup(mode, label) {
-    const groupSessions = sessions.filter((session) => session.mode === mode)
+    const groupSessions = uniqueSubjects(sessions.filter((session) => session.mode === mode))
     const completedCount = groupSessions.filter((session) => session.status === 'complete').length
     const subjectNumberById = Object.fromEntries([...new Set(groupSessions.map((session) => session.participant_id))]
       .map((participantId, index) => [participantId, index + 1]))
@@ -81,7 +92,7 @@ export default function AnalyticsPage({ sessions, loading, error }) {
     )
   }
 
-  const selectedModeSessions = selected ? sessions.filter((session) => session.mode === selected.mode) : []
+  const selectedModeSessions = selected ? uniqueSubjects(sessions.filter((session) => session.mode === selected.mode)) : []
   const selectedSubjectNumberById = Object.fromEntries([...new Set(selectedModeSessions.map((session) => session.participant_id))]
     .map((participantId, index) => [participantId, index + 1]))
 

@@ -94,9 +94,9 @@ export default function Assessment({ timed = true, sessionId, onComplete }) {
   )), [sessionId])
   const correctAnswers = assessmentQuestions.map((question) => question.correctIndex)
   const finishAssessment = useCallback(() => onComplete?.(), [onComplete])
-  const questionStartedAt = useRef(Date.now())
+  const questionStartedAt = useRef(0)
   const answerSubmittedAt = useRef(null)
-  const deadlineAt = useRef(Date.now() + 15_000)
+  const deadlineAt = useRef(0)
   const currentQuestion = assessmentQuestions[questionIndex]
   const selected = answers[questionIndex] ?? null
   const isLastQuestion = questionIndex === assessmentQuestions.length - 1
@@ -105,42 +105,48 @@ export default function Assessment({ timed = true, sessionId, onComplete }) {
   useEffect(() => {
     let cancelled = false
     async function restoreProgress() {
-      if (!supabase || !sessionId) {
-        questionStartedAt.current = Date.now()
-        deadlineAt.current = Date.now() + 15_000
-        setSeconds(15)
-        setRestoring(false)
-        return
-      }
-      const { data, error } = await supabase.rpc('get_assessment_progress', { p_session_id: sessionId })
-      if (cancelled) return
-      if (error) {
-        setSaveError(error.message)
-      } else if (data?.answers?.length) {
-        const restoredAnswers = Object.fromEntries(data.answers.map((answer) => [answer.questionNumber - 1, answer.selectedChoice]))
-        setAnswers(restoredAnswers)
-        setAnswerTimes(data.answers)
-        const nextQuestion = data.answers.length
-        if (nextQuestion >= assessmentQuestions.length) {
-          setSubmitted(true)
-          finishAssessment()
+      try {
+        if (!supabase || !sessionId) {
+          questionStartedAt.current = Date.now()
+          deadlineAt.current = Date.now() + 15_000
+          setSeconds(15)
+          return
+        }
+        const { data, error } = await supabase.rpc('get_assessment_progress', { p_session_id: sessionId })
+        if (cancelled) return
+        if (error) {
+          setSaveError(error.message)
+          return
+        }
+
+        if (data?.answers?.length) {
+          const restoredAnswers = Object.fromEntries(data.answers.map((answer) => [answer.questionNumber - 1, answer.selectedChoice]))
+          setAnswers(restoredAnswers)
+          setAnswerTimes(data.answers)
+          const nextQuestion = data.answers.length
+          if (nextQuestion >= assessmentQuestions.length) {
+            setSubmitted(true)
+            finishAssessment()
+          } else {
+            setQuestionIndex(nextQuestion)
+            questionStartedAt.current = Date.now()
+            deadlineAt.current = Date.now() + 15_000
+            setSeconds(15)
+          }
         } else {
-          setQuestionIndex(nextQuestion)
           questionStartedAt.current = Date.now()
           deadlineAt.current = Date.now() + 15_000
           setSeconds(15)
         }
+      } catch (restoreError) {
+        if (!cancelled) setSaveError(restoreError instanceof Error ? restoreError.message : 'Could not restore assessment progress.')
+      } finally {
+        if (!cancelled) setRestoring(false)
       }
-      if (!data?.answers?.length) {
-        questionStartedAt.current = Date.now()
-        deadlineAt.current = Date.now() + 15_000
-        setSeconds(15)
-      }
-      setRestoring(false)
     }
     restoreProgress()
     return () => { cancelled = true }
-  }, [sessionId, finishAssessment])
+  }, [assessmentQuestions.length, sessionId, finishAssessment])
 
   useEffect(() => {
     if (!timed || restoring) return undefined
@@ -166,14 +172,6 @@ export default function Assessment({ timed = true, sessionId, onComplete }) {
     questionStartedAt.current = Date.now()
     answerSubmittedAt.current = null
     deadlineAt.current = Date.now() + 15_000
-  }
-
-  function selectAnswer(index) {
-    if (expired) return
-    if (answerSubmittedAt.current === null) {
-      answerSubmittedAt.current = Date.now()
-    }
-    setAnswers((previousAnswers) => ({ ...previousAnswers, [questionIndex]: index }))
   }
 
   async function handleNext() {
@@ -246,7 +244,17 @@ export default function Assessment({ timed = true, sessionId, onComplete }) {
             aria-label={`Answer ${index + 1}`}
             aria-pressed={selected === index}
             disabled={expired}
-            onClick={() => selectAnswer(index)}
+            onClick={() => {
+              if (expired || (timed && Date.now() >= deadlineAt.current)) {
+                if (timed) {
+                  setExpired(true)
+                  if (answerSubmittedAt.current === null) answerSubmittedAt.current = deadlineAt.current
+                }
+                return
+              }
+              if (answerSubmittedAt.current === null) answerSubmittedAt.current = Date.now()
+              setAnswers((previousAnswers) => ({ ...previousAnswers, [questionIndex]: index }))
+            }}
           >
             <span className="grid h-full w-full place-items-center"><img className="block h-full w-full object-contain" src={choice} alt="" /></span>
           </button>
