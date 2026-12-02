@@ -121,14 +121,16 @@ export default function AnalyticsPage({ sessions, loading, error }) {
                 )}
               </div>
               {selected.answers?.length ? (
-                <ol className="m-0 grid list-none grid-cols-1 gap-1 p-0 sm:grid-cols-2">
-                  {selected.answers.map((answer) => (
-                    <li key={answer.questionNumber} className={`rounded-lg bg-white px-2.5 py-2 text-xs ${selected.mode === 'timed' && Number(answer.secondsSpent) >= 15 ? 'text-red-700' : 'text-slate-700'}`}>
-                      <span className="font-semibold text-slate-900">No. {answer.questionNumber}</span>
-                      <span> · Answered in {answer.secondsSpent} {answer.secondsSpent === 1 ? 'second' : 'seconds'}</span>
-                    </li>
-                  ))}
-                </ol>
+                <div className="max-h-[55vh] overflow-y-auto overscroll-contain pr-1">
+                  <ol className="m-0 grid list-none grid-cols-1 gap-1 p-0 sm:grid-cols-2">
+                    {selected.answers.map((answer) => (
+                      <li key={answer.questionNumber} className={`rounded-lg bg-white px-2.5 py-2 text-xs ${selected.mode === 'timed' && Number(answer.secondsSpent) >= 15 ? 'text-red-700' : 'text-slate-700'}`}>
+                        <span className="font-semibold text-slate-900">No. {answer.questionNumber}</span>
+                        <span> · Answered in {answer.secondsSpent} {answer.secondsSpent === 1 ? 'second' : 'seconds'}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               ) : (
                 <p className="rounded-lg bg-white px-2.5 py-2 text-xs text-slate-600">
                   {selected.status === 'complete' ? 'No answer timing was saved for this session.' : 'This participant has not submitted an answer yet.'}
