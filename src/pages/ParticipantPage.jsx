@@ -1,0 +1,63 @@
+import { useState } from 'react'
+import Assessment from './Assessment.jsx'
+import { supabase } from '../lib/supabase.js'
+
+export default function ParticipantPage({ timed = true }) {
+  const [id, setId] = useState('')
+  const [started, setStarted] = useState(false)
+  const [sessionId, setSessionId] = useState('')
+  const [starting, setStarting] = useState(false)
+  const [startError, setStartError] = useState('')
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    if (!id.trim() || !supabase) {
+      setStartError('Supabase is not configured. Check the VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY values.')
+      return
+    }
+
+    setStarting(true)
+    setStartError('')
+    const newSessionId = window.crypto.randomUUID()
+    const { error } = await supabase.rpc('start_assessment', {
+      p_session_id: newSessionId,
+      p_participant_id: id.trim(),
+      p_mode: timed ? 'timed' : 'untimed',
+      p_total_questions: 80,
+    })
+    setStarting(false)
+    if (error) {
+      setStartError(error.message)
+      return
+    }
+
+    setSessionId(newSessionId)
+    setStarted(true)
+  }
+
+  return (
+    <section className="flex h-full min-h-0 w-full items-stretch justify-center">
+      <div className="relative flex h-full min-h-0 w-full max-w-[920px] items-stretch justify-center overflow-hidden bg-white max-[480px]:min-h-0 min-[700px]:rounded-[20px] min-[700px]:border min-[700px]:border-[#e6e9ef] min-[700px]:shadow-[0_14px_44px_#17243b12]">
+        {started ? (
+          <Assessment timed={timed} sessionId={sessionId} />
+        ) : (
+          <div className="flex min-h-inherit w-full flex-col items-center justify-center px-6 py-[clamp(24px,6vh,48px)] text-center max-[480px]:px-6 max-[480px]:py-7">
+            <span className="mb-4 rounded-full bg-blue-50 px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-[#064db5]">
+              {timed ? 'Timed Assessment' : 'Untimed Assessment'}
+            </span>
+            <h1 className="mb-1.5 text-[clamp(22px,5vw,30px)] leading-[1.2] font-bold tracking-[.1px]">COGNITIVE ASSESSMENT</h1>
+            <p className="m-0 text-[clamp(15px,3.8vw,17px)] leading-[1.5] text-[#333]">Welcome! Enter your ID number below to begin<br />the 80-item assessment.</p>
+            {timed && <p className="mt-2 text-sm font-medium text-[#064db5]">You have 15 seconds to answer each question.</p>}
+            <p className="mt-1 mb-[30px] text-xs leading-[1.4] text-[#555] italic">Your responses and results are kept strictly confidential.</p>
+            <form className="flex w-full max-w-[320px] flex-col mt-5 text-left min-[700px]:max-w-[360px]" onSubmit={handleSubmit}>
+              <label htmlFor="participant-id" className="mb-1.5 text-sm font-bold">Enter ID Number</label>
+              <input className="min-h-12 w-full rounded-full border border-[#75808b] bg-white px-3.5 py-2 text-base text-[#222] outline-none focus:border-[#064db5] focus:shadow-[0_0_0_2px_#064db522]" id="participant-id" type="text" inputMode="numeric" pattern="[0-9]*" value={id} onChange={(event) => setId(event.target.value)} placeholder="000000" required />
+              {startError && <p role="alert" className="mt-3 text-sm text-red-700">{startError}</p>}
+              <button className="mt-3.5 min-h-12 cursor-pointer rounded-full border-0 bg-[#064db5] text-[15px] font-bold text-white hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60" type="submit" disabled={starting}>{starting ? 'STARTING…' : 'GET STARTED'}</button>
+            </form>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,94 @@
+import { useState } from 'react'
+
+export default function AnalyticsPage({ sessions, loading, error }) {
+  const [selectedSessionId, setSelectedSessionId] = useState(null)
+  const selected = sessions.find((session) => session.session_id === selectedSessionId)
+
+  function renderGroup(mode, label) {
+    const groupSessions = sessions.filter((session) => session.mode === mode)
+    const completedCount = groupSessions.filter((session) => session.status === 'complete').length
+
+    return (
+      <section key={mode} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm sm:p-4">
+        <div className="mb-2 flex items-center justify-between gap-1">
+          <h2 className="text-xs font-bold text-slate-800 sm:text-sm">{label}</h2>
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">{completedCount}/{groupSessions.length} done</span>
+        </div>
+        {groupSessions.length ? (
+          <ul className="m-0 list-none space-y-0.5 p-0">
+            {groupSessions.map((session) => {
+              const isSelected = selectedSessionId === session.session_id
+              return (
+                <li key={session.session_id}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSessionId(session.session_id)}
+                    className={`flex w-full items-center justify-between gap-1 rounded-md px-1.5 py-1 text-left text-[10px] leading-tight transition-colors sm:px-2 sm:text-xs ${isSelected ? 'bg-blue-50 ring-1 ring-blue-200' : 'hover:bg-slate-50'}`}
+                  >
+                    <span className="truncate text-slate-700">Subject {session.participant_id}</span>
+                    <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${session.status === 'complete' ? 'bg-emerald-500' : 'bg-amber-400'}`} />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <p className="py-2 text-center text-[10px] text-slate-500">No sessions</p>
+        )}
+      </section>
+    )
+  }
+
+  return (
+    <div className="w-full max-w-[620px]">
+      <header className="mb-3">
+        <p className="mb-1 text-[10px] font-bold uppercase tracking-[.14em] text-blue-700">Reports</p>
+        <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-2xl">Assessment analytics</h1>
+        <p className="mt-1 text-xs text-slate-500 sm:text-sm">Select a session to see answer timing and score.</p>
+      </header>
+
+      {loading ? (
+        <p className="py-8 text-center text-sm text-slate-500">Loading analytics…</p>
+      ) : error ? (
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+            {renderGroup('timed', 'Timed sessions')}
+            {renderGroup('untimed', 'Untimed sessions')}
+          </div>
+
+          {selected && (
+            <section aria-live="polite" className="mt-3 rounded-2xl border border-blue-100 bg-blue-50/70 p-3 sm:mt-4 sm:p-4">
+              <div className="mb-2 flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-blue-700">{selected.mode} report</p>
+                  <h2 className="text-sm font-bold text-slate-900 sm:text-base">Subject {selected.participant_id}</h2>
+                </div>
+                {selected.status === 'complete' && (
+                  <span className="rounded-lg bg-white px-2 py-1 text-xs font-bold text-slate-700">Score {selected.score ?? 0}/{selected.total_questions}</span>
+                )}
+              </div>
+              {selected.answers?.length ? (
+                <ol className="m-0 grid list-none grid-cols-1 gap-1 p-0 sm:grid-cols-2">
+                  {selected.answers.map((answer) => (
+                    <li key={answer.questionNumber} className="rounded-lg bg-white px-2.5 py-2 text-xs text-slate-700">
+                      <span className="font-semibold text-slate-900">No. {answer.questionNumber}</span>
+                      <span>{selected.mode === 'timed'
+                        ? ` · ${answer.secondsRemaining} sec left at submission`
+                        : ` · submitted in ${answer.secondsSpent} sec`}</span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="rounded-lg bg-white px-2.5 py-2 text-xs text-slate-600">
+                  {selected.status === 'complete' ? 'No answer timing was saved for this session.' : 'This participant has not submitted an answer yet.'}
+                </p>
+              )}
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
