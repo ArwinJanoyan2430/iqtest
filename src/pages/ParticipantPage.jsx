@@ -64,7 +64,14 @@ export default function ParticipantPage({ timed = true }) {
     })
     setStarting(false)
     if (error) {
-      setStartError(error.message)
+      const message = error.message ?? ''
+      if (message.includes('This ID has already been used')) {
+        setStartError('This ID has already been used and cannot start another assessment.')
+      } else if (message.includes('This ID already has an assessment in progress')) {
+        setStartError('This ID already has an assessment in progress. Continue on the device where it was started.')
+      } else {
+        setStartError(message)
+      }
       return
     }
 

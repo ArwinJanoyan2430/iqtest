@@ -1,10 +1,43 @@
 import { useState } from 'react'
+import { supabase } from '../lib/supabase.js'
 
 const spreadsheetUrl = 'https://docs.google.com/spreadsheets/d/1-FgD8z_rhi-cB51CUBOVy0PfmpucXfJb_HmegXX4W54/edit'
 
 export default function AnalyticsPage({ sessions, loading, error }) {
   const [selectedSessionId, setSelectedSessionId] = useState(null)
+  const [sheetSyncState, setSheetSyncState] = useState({ sessionId: null, busy: false, message: '', isError: false })
   const selected = sessions.find((session) => session.session_id === selectedSessionId)
+
+  async function sendSelectedToSheet() {
+    if (!selected || !supabase || selected.status !== 'complete') return
+    setSheetSyncState({ sessionId: selected.session_id, busy: true, message: '', isError: false })
+    const { data, error: syncError } = await supabase.functions.invoke('sync-assessment-to-sheets', {
+      body: { action: 'resend', session_id: selected.session_id },
+    })
+    if (syncError) {
+      let message = syncError.message || 'Could not send this subject to Google Sheets.'
+      try {
+        const response = syncError.context
+        const body = response instanceof Response ? await response.clone().json() : null
+        if (body?.error) {
+          message = body.details
+            ? `${body.error}: ${String(body.details).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 220)}`
+            : body.error
+        }
+      } catch {
+        // Keep the Supabase function error if its response is not JSON.
+      }
+      setSheetSyncState({ sessionId: selected.session_id, busy: false, message, isError: true })
+      return
+    }
+    const alreadyExists = data?.result?.already_exists
+    setSheetSyncState({
+      sessionId: selected.session_id,
+      busy: false,
+      message: alreadyExists ? 'This subject already exists in the Google Sheet.' : 'Subject sent to the Google Sheet.',
+      isError: false,
+    })
+  }
 
   function renderGroup(mode, label) {
     const groupSessions = sessions.filter((session) => session.mode === mode)
@@ -26,7 +59,10 @@ export default function AnalyticsPage({ sessions, loading, error }) {
                 <li key={session.session_id}>
                   <button
                     type="button"
-                    onClick={() => setSelectedSessionId(session.session_id)}
+                    onClick={() => {
+                      setSelectedSessionId(session.session_id)
+                      setSheetSyncState({ sessionId: null, busy: false, message: '', isError: false })
+                    }}
                     className={`flex w-full items-center justify-between gap-1 rounded-md px-1.5 py-1 text-left text-[10px] leading-tight transition-colors sm:px-2 sm:text-xs ${isSelected ? 'bg-blue-50 ring-1 ring-blue-200' : 'hover:bg-slate-50'}`}
                   >
                     <span className="truncate text-slate-700">Subject {subjectNumberById[session.participant_id]} (ID {session.participant_id})</span>
@@ -87,7 +123,7 @@ export default function AnalyticsPage({ sessions, loading, error }) {
               {selected.answers?.length ? (
                 <ol className="m-0 grid list-none grid-cols-1 gap-1 p-0 sm:grid-cols-2">
                   {selected.answers.map((answer) => (
-                    <li key={answer.questionNumber} className="rounded-lg bg-white px-2.5 py-2 text-xs text-slate-700">
+                    <li key={answer.questionNumber} className={`rounded-lg bg-white px-2.5 py-2 text-xs ${selected.mode === 'timed' && Number(answer.secondsSpent) >= 15 ? 'text-red-700' : 'text-slate-700'}`}>
                       <span className="font-semibold text-slate-900">No. {answer.questionNumber}</span>
                       <span> · Answered in {answer.secondsSpent} {answer.secondsSpent === 1 ? 'second' : 'seconds'}</span>
                     </li>
@@ -97,6 +133,23 @@ export default function AnalyticsPage({ sessions, loading, error }) {
                 <p className="rounded-lg bg-white px-2.5 py-2 text-xs text-slate-600">
                   {selected.status === 'complete' ? 'No answer timing was saved for this session.' : 'This participant has not submitted an answer yet.'}
                 </p>
+              )}
+              {selected.status === 'complete' && (
+                <div className="mt-3 border-t border-blue-100 pt-3">
+                  <button
+                    type="button"
+                    onClick={sendSelectedToSheet}
+                    disabled={sheetSyncState.busy && sheetSyncState.sessionId === selected.session_id}
+                    className="min-h-10 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60"
+                  >
+                    {sheetSyncState.busy && sheetSyncState.sessionId === selected.session_id ? 'Sending…' : 'Send to Google Sheet'}
+                  </button>
+                  {sheetSyncState.sessionId === selected.session_id && sheetSyncState.message && (
+                    <p role={sheetSyncState.isError ? 'alert' : 'status'} className={`mt-2 text-xs ${sheetSyncState.isError ? 'text-red-700' : 'text-emerald-800'}`}>
+                      {sheetSyncState.message}
+                    </p>
+                  )}
+                </div>
               )}
             </section>
           )}

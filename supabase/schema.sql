@@ -56,6 +56,16 @@ begin
     raise exception 'Total question count must be positive';
   end if;
 
+  perform pg_advisory_xact_lock(hashtextextended(trim(p_participant_id), 0));
+
+  if exists (
+    select 1
+    from public.assessment_sessions
+    where participant_id = trim(p_participant_id)
+  ) then
+    raise exception 'This ID has already been used';
+  end if;
+
   insert into public.assessment_sessions (session_id, participant_id, mode, total_questions)
   values (p_session_id, trim(p_participant_id), p_mode, p_total_questions);
 end;

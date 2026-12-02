@@ -6,26 +6,27 @@ import timedQr from '../assets/qr/timedQr.png'
 import untimedQr from '../assets/qr/untimedQr.png'
 
 function ParticipantGroup({ title, sessions }) {
-  const completeCount = sessions.filter((session) => session.status === 'complete').length
-  const subjectNumberBySessionId = new Map()
-  const seenParticipants = new Set()
+  const sessionsByParticipant = new Map()
   sessions.forEach((session) => {
-    if (!seenParticipants.has(session.participant_id)) {
-      seenParticipants.add(session.participant_id)
+    const current = sessionsByParticipant.get(session.participant_id)
+    if (!current || session.status === 'complete' || current.status !== 'complete') {
+      sessionsByParticipant.set(session.participant_id, session)
     }
-    subjectNumberBySessionId.set(session.session_id, [...seenParticipants].indexOf(session.participant_id) + 1)
   })
+  const uniqueSessions = [...sessionsByParticipant.values()]
+  const subjectNumberByParticipant = new Map(uniqueSessions.map((session, index) => [session.participant_id, index + 1]))
+  const completeCount = uniqueSessions.filter((session) => session.status === 'complete').length
 
   return (
     <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm sm:p-4">
       <div className="mb-1.5 flex items-center justify-between gap-1">
         <h2 className="text-xs font-bold text-slate-800 sm:text-sm">{title}</h2>
-        <span className="text-[10px] text-slate-500 sm:text-xs">{completeCount}/{sessions.length} done</span>
+        <span className="text-[10px] text-slate-500 sm:text-xs">{completeCount}/{uniqueSessions.length} done</span>
       </div>
       <ol className="m-0 list-none space-y-0.5 p-0">
-        {sessions.map((session) => (
+        {uniqueSessions.map((session) => (
           <li key={session.session_id} className="flex items-center gap-1.5 text-[10px] leading-tight text-slate-700 sm:text-xs">
-            <span className="truncate">Subject {subjectNumberBySessionId.get(session.session_id)} (ID {session.participant_id})</span>
+            <span className="truncate">Subject {subjectNumberByParticipant.get(session.participant_id)} (ID {session.participant_id})</span>
           </li>
         ))}
       </ol>

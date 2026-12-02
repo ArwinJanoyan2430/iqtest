@@ -58,6 +58,23 @@ function doPost(event) {
       reassignSubjectNumbers(sheet)
       return jsonResponse({ ok: true, deleted: true })
     }
+    if (payload.action === 'resend') {
+      const resultRows = sheet.getLastRow() > 1
+        ? sheet.getRange(2, 1, sheet.getLastRow() - 1, HEADERS.length).getValues()
+        : []
+      const alreadyExists = resultRows.some((row) => (
+        row[1] === record.mode
+        && String(row[PARTICIPANT_KEY_COLUMN - 1] ?? '') === String(record.participant_id ?? '')
+      ))
+      if (alreadyExists) return jsonResponse({ ok: true, already_exists: true })
+      if (tombstoneIds.includes(record.session_id)) {
+        return jsonResponse({ ok: false, error: 'This deleted session cannot be restored.' })
+      }
+
+      sheet.getRange(sheet.getLastRow() + 1, 1, 1, HEADERS.length).setValues([buildResultRow(record)])
+      reassignSubjectNumbers(sheet)
+      return jsonResponse({ ok: true, sent: true })
+    }
     if (tombstoneIds.includes(record.session_id)) {
       return jsonResponse({ ok: true, skipped: 'Session was deleted' })
     }
