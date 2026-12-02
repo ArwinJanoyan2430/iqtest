@@ -14,9 +14,7 @@ function App() {
 
   return (
     <main className="flex h-dvh max-h-dvh flex-col items-center overflow-hidden p-0 font-[Arial,Helvetica,sans-serif] text-[#111] antialiased">
-      {path.replace(/\/$/, '') === '/admin'
-        ? <AdminPage />
-        : <ParticipantPage timed={path.replace(/\/$/, '') !== '/untimed'} />}
+      <AdminPage />
     </main>
   )
 }

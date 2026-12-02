@@ -65,13 +65,8 @@ export default function AdminParticipants({ onSignOut }) {
           {activeTab === 'participants' ? (
             <>
               <header className="mb-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="mb-1 text-[10px] font-bold uppercase tracking-[.14em] text-blue-700">Admin workspace</p>
-                    <h1 className="text-lg font-bold tracking-tight sm:text-2xl">Participants</h1>
-                  </div>
-                  <button className="rounded-lg border border-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-600 hover:bg-white sm:text-xs" type="button" onClick={onSignOut}>Sign out</button>
-                </div>
+                <p className="mb-1 text-[10px] font-bold uppercase tracking-[.14em] text-blue-700">Admin workspace</p>
+                <h1 className="text-lg font-bold tracking-tight sm:text-2xl">Participants</h1>
                 <p className="mt-1 text-xs text-slate-500 sm:text-sm">Manage assessment links and review participant status.</p>
               </header>
 
