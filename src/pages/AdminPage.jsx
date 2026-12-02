@@ -76,24 +76,43 @@ export default function AdminPage() {
   }
 
   return (
-    <section className="flex h-full min-h-0 w-full items-stretch justify-center">
-      <div className="relative flex h-full min-h-0 w-full max-w-[920px] items-stretch justify-center overflow-hidden bg-white min-[700px]:rounded-[20px] min-[700px]:border min-[700px]:border-[#e6e9ef] min-[700px]:shadow-[0_14px_44px_#17243b12]">
-        <div className="flex h-full min-h-0 w-full flex-col items-center justify-center overflow-hidden px-6 py-8 text-center">
+    <section className="flex h-full min-h-0 w-full items-center justify-center px-4 py-5 sm:px-6">
+      <div className="grid h-full min-h-0 w-full max-w-[1020px] overflow-hidden rounded-[28px] min-[760px]:max-h-[700px] min-[760px]:grid-cols-[.9fr_1.1fr]">
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#073c91] via-[#064db5] to-[#2875dc] p-10 text-white min-[760px]:flex lg:p-14">
+          <div className="absolute -right-24 -top-20 h-72 w-72 rounded-full border border-white/10" />
+          <div className="absolute -bottom-36 -left-24 h-96 w-96 rounded-full border border-white/10" />
+          <div className="relative flex items-center gap-3">
+            <div className="grid h-11 w-11 place-items-center rounded-2xl bg-white/15 text-lg font-black">IQ</div>
+            <span className="text-sm font-bold tracking-[.18em]">IQ ASSESSMENT</span>
+          </div>
+          <div className="relative max-w-sm">
+            <span className="mb-4 inline-flex rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-blue-50">ADMIN WORKSPACE</span>
+            <h1 className="text-4xl font-bold leading-tight tracking-tight lg:text-[42px]">Manage assessments with confidence.</h1>
+            <p className="mt-4 max-w-xs text-base leading-7 text-blue-100">Review participant progress and keep your assessment sessions organized.</p>
+          </div>
+          <p className="relative text-xs text-blue-100/80">Secure access for authorized administrators</p>
+        </aside>
+        <div className="flex min-h-0 w-full flex-col justify-center overflow-y-auto px-6 py-8 sm:px-12 min-[760px]:px-12 lg:px-20">
           {loading ? (
-            <p className="text-sm text-slate-500">Checking administrator session…</p>
+            <p className="text-center text-sm text-slate-500">Checking administrator session...</p>
           ) : (
-            <>
-              <h1 className="mb-1.5 text-[clamp(28px,6vw,36px)] font-bold tracking-[.5px]">ADMIN</h1>
-              <p className="mb-8 text-[clamp(15px,3.8vw,17px)] leading-[1.5] text-[#333]">Admin access only. Sign in to continue.</p>
-              <form className="flex w-full max-w-[320px] flex-col text-left min-[700px]:max-w-[360px]" onSubmit={handleSubmit}>
-                <label className="mb-1.5 ml-px text-[15px] font-bold" htmlFor="admin-username">Username</label>
-                <input className="min-h-11 w-full rounded-full border border-[#75808b] bg-white px-3.5 py-2 text-base text-[#222] outline-none focus:border-[#064db5] focus:shadow-[0_0_0_2px_#064db522]" id="admin-username" value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" required />
-                <label className="mt-5 mb-1.5 ml-px text-[15px] font-bold" htmlFor="admin-password">Password</label>
-                <input className="min-h-11 w-full rounded-full border border-[#75808b] bg-white px-3.5 py-2 text-base text-[#222] outline-none focus:border-[#064db5] focus:shadow-[0_0_0_2px_#064db522]" id="admin-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required />
-                {errorMessage && <p role="alert" className="mt-3 text-sm text-red-700">{errorMessage}</p>}
-                <button className="mt-[22px] min-h-12 cursor-pointer rounded-full border-0 bg-[#064db5] text-[15px] font-bold text-white hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60" type="submit" disabled={signingIn}>{signingIn ? 'SIGNING IN…' : 'LOGIN'}</button>
+            <div className="mx-auto w-full max-w-[390px]">
+              <div className="mb-2 min-[760px]:hidden">
+                <p className="text-xs font-bold tracking-[.16em] text-[#064db5] flex items-center justify-center">ADMIN WORKSPACE</p>
+              </div>
+              <div className="mb-8">
+                <p className="mt-0 text-[14px] leading-6 text-slate-500 flex items-center justify-center">Enter your administrator credentials to continue.</p>
+              </div>
+              <form className="flex w-full flex-col" onSubmit={handleSubmit}>
+                <label className="mb-2 text-sm font-semibold text-slate-700" htmlFor="admin-username">Username</label>
+                <input className="min-h-12 w-full rounded-xl border border-slate-300 bg-slate-50 px-4 text-base text-slate-900 outline-none transition focus:border-[#064db5] focus:bg-white focus:ring-4 focus:ring-blue-100" id="admin-username" value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" required />
+                <label className="mb-2 mt-5 text-sm font-semibold text-slate-700" htmlFor="admin-password">Password</label>
+                <input className="min-h-12 w-full rounded-xl border border-slate-300 bg-slate-50 px-4 text-base text-slate-900 outline-none transition focus:border-[#064db5] focus:bg-white focus:ring-4 focus:ring-blue-100" id="admin-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required />
+                {errorMessage && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm leading-5 text-red-700">{errorMessage}</p>}
+                <button className="mt-7 min-h-12 cursor-pointer rounded-xl border-0 bg-[#064db5] px-5 text-[15px] font-bold text-white shadow-lg shadow-blue-900/15 transition hover:bg-[#003f99] focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-wait disabled:opacity-60" type="submit" disabled={signingIn}>{signingIn ? 'Signing in...' : 'Sign in to admin'}</button>
               </form>
-            </>
+              <p className="mt-7 text-center text-xs text-slate-400">Authorized administrators only</p>
+            </div>
           )}
         </div>
       </div>

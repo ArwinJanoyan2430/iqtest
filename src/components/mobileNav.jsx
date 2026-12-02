@@ -34,7 +34,7 @@ export default function MobileNav({ active = 'participants', onChange }) {
           aria-label={label}
           aria-current={active === id ? 'page' : undefined}
           onClick={() => onChange?.(id)}
-          className={`flex h-10 w-[116px] shrink-0 items-center justify-center rounded-full transition-colors ${active === id ? 'bg-[#003f99]' : 'hover:bg-[#003f99]/60'}`}
+          className={`flex h-11 w-[116px] shrink-0 items-center justify-center rounded-2xl transition-all duration-200 ${active === id ? 'bg-white text-[#064db5] shadow-sm' : 'text-blue-100 hover:bg-white/15 hover:text-white'}`}
         >
           <Icon />
         </button>

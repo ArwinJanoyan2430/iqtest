@@ -22,10 +22,16 @@ create index if not exists assessment_sessions_participant_idx
 alter table public.assessment_sessions enable row level security;
 
 grant select on table public.assessment_sessions to authenticated;
+grant delete on table public.assessment_sessions to authenticated;
 
 drop policy if exists "Authenticated admins can read assessment sessions" on public.assessment_sessions;
 create policy "Authenticated admins can read assessment sessions"
   on public.assessment_sessions for select to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+drop policy if exists "Authenticated admins can delete assessment sessions" on public.assessment_sessions;
+create policy "Authenticated admins can delete assessment sessions"
+  on public.assessment_sessions for delete to authenticated
   using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 create or replace function public.start_assessment(
@@ -43,8 +49,8 @@ begin
   if p_mode not in ('timed', 'untimed') then
     raise exception 'Invalid assessment mode';
   end if;
-  if char_length(trim(p_participant_id)) = 0 then
-    raise exception 'Participant ID is required';
+  if trim(p_participant_id) !~ '^[0-9]{4,7}$' then
+    raise exception 'Participant ID must contain 4 to 7 digits';
   end if;
   if p_total_questions < 1 then
     raise exception 'Total question count must be positive';
@@ -77,6 +83,25 @@ begin
     raise exception 'Assessment session was not found or is already complete';
   end if;
 end;
+$$;
+
+create or replace function public.get_assessment_progress(p_session_id uuid)
+returns jsonb
+language sql
+security definer
+set search_path = public
+as $$
+  select jsonb_build_object(
+    'session_id', session_id,
+    'participant_id', participant_id,
+    'mode', mode,
+    'status', status,
+    'answers', answers,
+    'total_questions', total_questions
+  )
+  from public.assessment_sessions
+  where session_id = p_session_id
+  limit 1;
 $$;
 
 create or replace function public.submit_assessment(
@@ -113,7 +138,9 @@ $$;
 
 revoke all on function public.start_assessment(uuid, text, text, integer) from public;
 revoke all on function public.save_assessment_progress(uuid, jsonb) from public;
+revoke all on function public.get_assessment_progress(uuid) from public;
 revoke all on function public.submit_assessment(uuid, jsonb, integer) from public;
 grant execute on function public.start_assessment(uuid, text, text, integer) to anon, authenticated;
 grant execute on function public.save_assessment_progress(uuid, jsonb) to anon, authenticated;
+grant execute on function public.get_assessment_progress(uuid) to anon, authenticated;
 grant execute on function public.submit_assessment(uuid, jsonb, integer) to anon, authenticated;
