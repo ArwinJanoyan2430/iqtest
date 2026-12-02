@@ -110,6 +110,17 @@ export default function AdminPage() {
                 {errorMessage && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm leading-5 text-red-700">{errorMessage}</p>}
                 <button className="mt-7 min-h-12 cursor-pointer rounded-xl border-0 bg-[#064db5] px-5 text-[15px] font-bold text-white shadow-lg shadow-blue-900/15 transition hover:bg-[#003f99] focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-wait disabled:opacity-60" type="submit" disabled={signingIn}>{signingIn ? 'Signing in...' : 'Sign in to admin'}</button>
               </form>
+              <section className="mt-6 rounded-2xl border border-blue-100 bg-blue-50/70 p-4 text-left" aria-labelledby="admin-guide-title">
+                <h2 id="admin-guide-title" className="text-sm font-bold text-slate-900">How to use this website</h2>
+                <ol className="mt-2 list-decimal space-y-2 pl-4 text-xs leading-relaxed text-slate-700">
+                  <li><span className="font-semibold">Open an assessment:</span> sign in, choose Participants, then show the Timed or Untimed QR code to students.</li>
+                  <li><span className="font-semibold">Have students begin:</span> each student opens the matching page and enters their School ID. An ID already used cannot start again.</li>
+                  <li><span className="font-semibold">Monitor progress:</span> the Participants page updates with each student’s status and separates Timed and Untimed sessions.</li>
+                  <li><span className="font-semibold">Review results:</span> open Analytics and select a completed subject to see item times and score. Timed answers that use the full 15 seconds are red.</li>
+                  <li><span className="font-semibold">Google Sheets:</span> when a student finishes, the result is sent to the connected sheet automatically. In a completed report, you can use Send to Google Sheet below the item timings to restore a row if it was deleted; the page will say if the subject is already there or was sent.</li>
+                  <li><span className="font-semibold">Remove a subject:</span> use Remove subject and select the subject under the correct mode; confirm to delete that mode’s sessions.</li>
+                </ol>
+              </section>
               <p className="mt-7 text-center text-xs text-slate-400">Authorized administrators only</p>
             </div>
           )}

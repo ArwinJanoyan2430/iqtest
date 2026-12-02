@@ -101,11 +101,11 @@ export default function ParticipantPage({ timed = true }) {
               {timed ? 'Timed Assessment' : 'Untimed Assessment'}
             </span>
             <h1 className="mb-1.5 text-[clamp(22px,5vw,30px)] leading-[1.2] font-bold tracking-[.1px]">COGNITIVE ASSESSMENT</h1>
-            <p className="m-0 text-[clamp(15px,3.8vw,17px)] leading-[1.5] text-[#333]">Welcome! Enter your ID number below to begin<br />the 80-item assessment.</p>
+            <p className="m-0 text-[clamp(15px,3.8vw,17px)] leading-[1.5] text-[#333]">Welcome! Enter your School ID below to begin<br />the 80-item assessment.</p>
             {timed && <p className="mt-2 text-sm font-medium text-[#064db5]">You have 15 seconds to answer each question.</p>}
             <p className="mt-1 mb-[30px] text-xs leading-[1.4] text-[#555] italic">Your responses and results are kept strictly confidential.</p>
             <form className="flex w-full max-w-[320px] flex-col mt-5 text-left min-[700px]:max-w-[360px]" onSubmit={handleSubmit}>
-              <label htmlFor="participant-id" className="mb-1.5 text-sm font-bold">Enter ID Number</label>
+              <label htmlFor="participant-id" className="mb-1.5 text-sm font-bold">Enter School ID</label>
               <input className="min-h-12 w-full rounded-full border border-[#75808b] bg-white px-3.5 py-2 text-base text-[#222] outline-none focus:border-[#064db5] focus:shadow-[0_0_0_2px_#064db522]" id="participant-id" type="text" inputMode="numeric" pattern="[0-9]{4,7}" minLength={4} maxLength={7} value={id} onChange={(event) => setId(event.target.value.replace(/[^0-9]/g, '').slice(0, 7))} placeholder="123000" required />
               {startError && <p role="alert" className="mt-3 text-sm text-red-700">{startError}</p>}
               <button className="mt-3.5 min-h-12 cursor-pointer rounded-full border-0 bg-[#064db5] text-[15px] font-bold text-white hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60" type="submit" disabled={starting}>{starting ? 'STARTING…' : 'GET STARTED'}</button>
