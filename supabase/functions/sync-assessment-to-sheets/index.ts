@@ -104,6 +104,10 @@ Deno.serve(async (request) => {
       return Response.json({ error: 'Invalid assessment session event' }, { status: 400, headers: corsHeaders })
     }
 
+    if (payload.type === 'INSERT' || (payload.type === 'UPDATE' && record.status !== 'complete')) {
+      return Response.json({ ok: true, result: { skipped: 'Session progress stays in Supabase until completion' } }, { headers: corsHeaders })
+    }
+
     const sheetsResponse = await fetch(scriptUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
