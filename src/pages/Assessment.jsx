@@ -259,11 +259,11 @@ export default function Assessment({ timed = true, sessionId, onComplete }) {
       {timed && <div className="mt-[clamp(4px,1vh,12px)] pt-25 shrink-0 text-lg leading-[1.3] font-bold text-[#ff2447]">00:{String(seconds).padStart(2, '0')}</div>}
       {timed && expired && selected === null && <p role="status" className="mt-1 text-sm font-semibold text-red-700">Time is up.</p>}
       <div className="my-2 pt-15 pb-3 text-sm text-[#333] max-[650px]:my-1">Select answer</div>
-      <div className="grid w-[min(100%,278px)] shrink-0 grid-cols-[repeat(4,minmax(0,1fr))] gap-[10px]" role="group" aria-label="Answer choices">
+      <div key={`question-${questionIndex}`} className="grid w-[min(100%,278px)] shrink-0 grid-cols-[repeat(4,minmax(0,1fr))] gap-[10px]" role="group" aria-label="Answer choices">
         {currentQuestion.choices.map((choice, index) => (
           <button
             className={`grid aspect-square w-full min-w-0 place-items-center rounded-[14px] border-[1.5px] border-[#171717] bg-white p-2 max-[480px]:rounded-xl max-[650px]:p-1.5 ${selected === index ? 'border-[3px] border-[#064db5] shadow-[0_0_0_2px_#064db522]' : ''}`}
-            key={choice}
+            key={`${questionIndex}-${choice}`}
             type="button"
             aria-label={`Answer ${index + 1}`}
             aria-pressed={selected === index}
