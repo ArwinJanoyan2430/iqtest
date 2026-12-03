@@ -37,6 +37,7 @@ function ParticipantGroup({ title, sessions }) {
 export default function AdminParticipants({ onSignOut }) {
   const [activeTab, setActiveTab] = useState('participants')
   const [qrMode, setQrMode] = useState(null)
+  const [linkCopyMessage, setLinkCopyMessage] = useState('')
   const [sessions, setSessions] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -128,6 +129,29 @@ export default function AdminParticipants({ onSignOut }) {
     setShowRemoveDialog(false)
   }
 
+  async function copyParticipantLink() {
+    const link = `${window.location.origin}/${qrMode}`
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(link)
+      } else {
+        const field = document.createElement('textarea')
+        field.value = link
+        field.setAttribute('readonly', '')
+        field.style.position = 'fixed'
+        field.style.opacity = '0'
+        document.body.appendChild(field)
+        field.select()
+        const copied = document.execCommand('copy')
+        field.remove()
+        if (!copied) throw new Error('Clipboard copy failed')
+      }
+      setLinkCopyMessage('Link copied.')
+    } catch {
+      setLinkCopyMessage('Could not copy automatically. Select the link above and copy it.')
+    }
+  }
+
   return (
     <section aria-label="Admin dashboard" className="relative flex h-full min-h-0 w-full items-stretch justify-center">
       <div className="relative flex h-full min-h-0 w-full max-w-[920px] flex-col items-center overflow-hidden bg-slate-50 px-4 pt-[clamp(32px,8vh,64px)] pb-[70px] text-slate-900 sm:px-7 min-[700px]:rounded-[20px] min-[700px]:border min-[700px]:border-slate-200 min-[700px]:shadow-[0_14px_44px_#17243b12]">
@@ -152,10 +176,10 @@ export default function AdminParticipants({ onSignOut }) {
               </header>
 
               <div className="mb-3 grid grid-cols-2 gap-2.5 sm:gap-4">
-                <button type="button" onClick={() => setQrMode('timed')} className="flex min-h-11 items-center justify-between rounded-xl bg-[#064db5] px-3 text-xs font-bold text-white shadow-sm transition hover:bg-blue-800 sm:px-4 sm:text-sm">
+                <button type="button" onClick={() => { setLinkCopyMessage(''); setQrMode('timed') }} className="flex min-h-11 items-center justify-between rounded-xl bg-[#064db5] px-3 text-xs font-bold text-white shadow-sm transition hover:bg-blue-800 sm:px-4 sm:text-sm">
                   <span>Timed assessment</span><span aria-hidden="true">QR</span>
                 </button>
-                <button type="button" onClick={() => setQrMode('untimed')} className="flex min-h-11 items-center justify-between rounded-xl bg-slate-800 px-3 text-xs font-bold text-white shadow-sm transition hover:bg-slate-700 sm:px-4 sm:text-sm">
+                <button type="button" onClick={() => { setLinkCopyMessage(''); setQrMode('untimed') }} className="flex min-h-11 items-center justify-between rounded-xl bg-slate-800 px-3 text-xs font-bold text-white shadow-sm transition hover:bg-slate-700 sm:px-4 sm:text-sm">
                   <span>Untimed assessment</span><span aria-hidden="true">QR</span>
                 </button>
               </div>
@@ -189,13 +213,26 @@ export default function AdminParticipants({ onSignOut }) {
             onMouseDown={(event) => { if (event.target === event.currentTarget) setQrMode(null) }}
           >
             <section role="dialog" aria-modal="true" aria-labelledby="assessment-qr-title" className="relative w-full max-w-[340px] rounded-3xl bg-white p-5 text-center shadow-2xl sm:p-6">
-              <button type="button" aria-label="Close QR code" onClick={() => setQrMode(null)} className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-slate-100 text-lg text-slate-600 hover:bg-slate-200">×</button>
+              <button type="button" aria-label="Close QR code" onClick={() => { setQrMode(null); setLinkCopyMessage('') }} className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-slate-100 text-lg text-slate-600 hover:bg-slate-200">×</button>
               <p className="mb-1 text-[10px] font-bold uppercase tracking-[.14em] text-blue-700">Participant link</p>
               <h2 id="assessment-qr-title" className="mb-1 text-xl font-bold text-slate-900">{qrMode === 'timed' ? 'Timed assessment' : 'Untimed assessment'}</h2>
               <p className="mb-4 text-sm text-slate-500">Scan this QR code to open the participant page.</p>
               <div className="mx-auto mb-4 w-full max-w-[230px] rounded-2xl border border-slate-200 bg-white p-2">
                 <img className="block h-auto w-full" src={qrMode === 'timed' ? timedQr : untimedQr} alt={`${qrMode} assessment QR code`} />
               </div>
+              <label className="mb-2 block text-left text-xs font-semibold text-slate-700" htmlFor="participant-link">Or copy the participant link</label>
+              <div className="mb-2 flex gap-2">
+                <input
+                  id="participant-link"
+                  className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 text-left text-xs text-slate-700"
+                  type="text"
+                  readOnly
+                  value={`${window.location.origin}/${qrMode}`}
+                  onFocus={(event) => event.currentTarget.select()}
+                />
+                <button type="button" onClick={copyParticipantLink} className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50">Copy link</button>
+              </div>
+              {linkCopyMessage && <p role="status" className="mb-2 text-left text-xs text-emerald-700">{linkCopyMessage}</p>}
               <a href={qrMode === 'timed' ? '/timed' : '/untimed'} className="flex min-h-11 w-full items-center justify-center rounded-xl bg-[#064db5] px-4 text-sm font-bold text-white hover:bg-blue-800">
                 Open {qrMode} assessment
               </a>
