@@ -50,7 +50,21 @@ const questions = [
   }),
 ]
 
-function shuffleChoices(question, seed) {
+function choicePositionForQuestion(sessionId, questionIndex) {
+  const firstQuestionInBlock = Math.floor(questionIndex / 4) * 4
+  let randomState = seedForQuestion(sessionId, firstQuestionInBlock)
+  const positions = [0, 1, 2, 3]
+
+  for (let index = positions.length - 1; index > 0; index -= 1) {
+    randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0
+    const swapIndex = Math.floor((randomState / 0x100000000) * (index + 1))
+    ;[positions[index], positions[swapIndex]] = [positions[swapIndex], positions[index]]
+  }
+
+  return positions[questionIndex % 4]
+}
+
+function shuffleChoices(question, seed, correctPosition) {
   let randomState = seed
   const indexedChoices = question.choices.map((image, index) => ({
     image,
@@ -58,10 +72,16 @@ function shuffleChoices(question, seed) {
   }))
 
   for (let index = indexedChoices.length - 1; index > 0; index -= 1) {
-    randomState = (randomState * 1664525 + 1013904223) >>> 0
+    randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0
     const swapIndex = Math.floor((randomState / 0x100000000) * (index + 1))
     ;[indexedChoices[index], indexedChoices[swapIndex]] = [indexedChoices[swapIndex], indexedChoices[index]]
   }
+
+  const currentCorrectPosition = indexedChoices.findIndex(({ isCorrect }) => isCorrect)
+  ;[indexedChoices[currentCorrectPosition], indexedChoices[correctPosition]] = [
+    indexedChoices[correctPosition],
+    indexedChoices[currentCorrectPosition],
+  ]
 
   return {
     ...question,
@@ -90,7 +110,11 @@ export default function Assessment({ timed = true, sessionId, onComplete }) {
   const [saveError, setSaveError] = useState('')
   const [restoring, setRestoring] = useState(true)
   const assessmentQuestions = useMemo(() => questions.map((question, index) => (
-    shuffleChoices(question, seedForQuestion(sessionId, index))
+    shuffleChoices(
+      question,
+      seedForQuestion(sessionId, index),
+      choicePositionForQuestion(sessionId, index),
+    )
   )), [sessionId])
   const correctAnswers = assessmentQuestions.map((question) => question.correctIndex)
   const finishAssessment = useCallback(() => onComplete?.(), [onComplete])
