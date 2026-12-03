@@ -4,8 +4,8 @@ import { supabase } from '../lib/supabase.js'
 
 export default function AdminPage() {
   const [session, setSession] = useState(null)
-  const [username, setUsername] = useState('admin')
-  const [password, setPassword] = useState('admin123')
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(Boolean(supabase))
   const [signingIn, setSigningIn] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
