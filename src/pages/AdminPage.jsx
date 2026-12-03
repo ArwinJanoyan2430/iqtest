@@ -76,27 +76,13 @@ export default function AdminPage() {
 
   return (
     <section className="flex h-full min-h-0 w-full items-center justify-center px-4 py-5 sm:px-6">
-      <div className="grid h-full min-h-0 w-full max-w-[1020px] overflow-hidden rounded-[28px] min-[760px]:max-h-[700px] min-[760px]:grid-cols-[.9fr_1.1fr]">
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#073c91] via-[#064db5] to-[#2875dc] p-10 text-white min-[760px]:flex lg:p-14">
-          <div className="absolute -right-24 -top-20 h-72 w-72 rounded-full border border-white/10" />
-          <div className="absolute -bottom-36 -left-24 h-96 w-96 rounded-full border border-white/10" />
-          <div className="relative flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-2xl bg-white/15 text-lg font-black">IQ</div>
-            <span className="text-sm font-bold tracking-[.18em]">IQ ASSESSMENT</span>
-          </div>
-          <div className="relative max-w-sm">
-            <span className="mb-4 inline-flex rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-blue-50">ADMIN WORKSPACE</span>
-            <h1 className="text-4xl font-bold leading-tight tracking-tight lg:text-[42px]">Manage assessments with confidence.</h1>
-            <p className="mt-4 max-w-xs text-base leading-7 text-blue-100">Review participant progress and keep your assessment sessions organized.</p>
-          </div>
-          <p className="relative text-xs text-blue-100/80">Secure access for authorized administrators</p>
-        </aside>
-        <div className="flex min-h-0 w-full flex-col justify-center overflow-y-auto px-6 py-8 sm:px-12 min-[760px]:px-12 lg:px-20">
+      <div className="flex h-full min-h-0 w-full max-w-[520px] flex-col justify-center overflow-hidden rounded-[28px]">
+        <div className="flex min-h-0 w-full flex-col justify-center overflow-y-auto px-6 py-8 sm:px-12">
           {loading ? (
             <p className="text-center text-sm text-slate-500">Checking administrator session...</p>
           ) : (
             <div className="mx-auto w-full max-w-[390px]">
-              <div className="mb-2 min-[760px]:hidden">
+              <div className="mb-2">
                 <p className="text-xs font-bold tracking-[.16em] text-[#064db5] flex items-center justify-center">ADMIN WORKSPACE</p>
               </div>
               <div className="mb-8">
