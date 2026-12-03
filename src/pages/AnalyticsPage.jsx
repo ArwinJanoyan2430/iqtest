@@ -71,9 +71,10 @@ export default function AnalyticsPage({ sessions, loading, error }) {
                   <button
                     type="button"
                     onClick={() => {
-                      setSelectedSessionId(session.session_id)
+                      setSelectedSessionId((currentId) => currentId === session.session_id ? null : session.session_id)
                       setSheetSyncState({ sessionId: null, busy: false, message: '', isError: false })
                     }}
+                    aria-pressed={isSelected}
                     className={`flex w-full items-center justify-between gap-1 rounded-md px-1.5 py-1 text-left text-[10px] leading-tight transition-colors sm:px-2 sm:text-xs ${isSelected ? 'bg-blue-50 ring-1 ring-blue-200' : 'hover:bg-slate-50'}`}
                   >
                     <span className="truncate text-slate-700">Subject {subjectNumberById[session.participant_id]} (ID {session.participant_id})</span>
