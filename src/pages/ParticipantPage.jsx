@@ -100,7 +100,8 @@ export default function ParticipantPage({ timed = true }) {
             <span className="mb-4 rounded-full bg-blue-50 px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-[#064db5]">
               {timed ? 'Timed Assessment' : 'Untimed Assessment'}
             </span>
-            <h1 className="mb-1.5 text-[clamp(22px,5vw,30px)] leading-[1.2] font-bold tracking-[.1px]">COGNITIVE ASSESSMENT</h1>
+            <h1 className="mb-1.5 text-xl font-bold italic text-[#064db5]">RAPID RESPONSE</h1>
+            <h3 className="mb-1.5 text-[clamp(22px,5vw,30px)] leading-[1.2] font-bold tracking-[.1px]">COGNITIVE ASSESSMENT</h3>
             <p className="m-0 text-[clamp(15px,3.8vw,17px)] leading-[1.5] text-[#333]">Welcome! Enter your School ID below to begin<br />the 80-item assessment.</p>
             {timed && <p className="mt-2 text-sm font-medium text-[#064db5]">You have 15 seconds to answer each question.</p>}
             <p className="mt-1 mb-[30px] text-xs leading-[1.4] text-[#555] italic">Your responses and results are kept strictly confidential.</p>

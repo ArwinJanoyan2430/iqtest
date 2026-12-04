@@ -83,7 +83,8 @@ export default function AdminPage() {
           ) : (
             <div className="mx-auto w-full max-w-[390px]">
               <div className="mb-2">
-                <p className="text-xs font-bold tracking-[.16em] text-[#064db5] flex items-center justify-center">ADMIN WORKSPACE</p>
+                <p className="text-sm font-bold tracking-[.16em] text-[#064db5] flex items-center justify-center">RAPID RESPONSE</p>
+                <p className="text-[12px] italic tracking-[.16em] text-[#003e9b9d] flex items-center justify-center">ADMIN WORKSPACE</p>
               </div>
               <div className="mb-8">
                 <p className="mt-0 text-[14px] leading-6 text-slate-500 flex items-center justify-center">Enter your administrator credentials to continue.</p>

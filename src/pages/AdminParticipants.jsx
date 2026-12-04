@@ -155,7 +155,10 @@ export default function AdminParticipants({ onSignOut }) {
   return (
     <section aria-label="Admin dashboard" className="relative flex h-full min-h-0 w-full items-stretch justify-center">
       <div className="relative flex h-full min-h-0 w-full max-w-[920px] flex-col items-center overflow-hidden bg-slate-50 px-4 pt-[clamp(32px,8vh,64px)] pb-[70px] text-slate-900 sm:px-7 min-[700px]:rounded-[20px] min-[700px]:border min-[700px]:border-slate-200 min-[700px]:shadow-[0_14px_44px_#17243b12]">
-        <button className="absolute right-4 top-3 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 hover:bg-slate-100 sm:right-6 sm:top-5 sm:px-3 sm:py-1.5 sm:text-xs" type="button" onClick={onSignOut}>Sign out</button>
+        <div className="absolute left-4 right-4 top-3 flex items-center justify-between sm:left-6 sm:right-6 sm:top-5">
+          <span className="text-[10px] font-bold tracking-[.12em] text-[#064db5] sm:text-xs">RAPID RESPONSE</span>
+          <button className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 hover:bg-slate-100 sm:px-3 sm:py-1.5 sm:text-xs" type="button" onClick={onSignOut}>Sign out</button>
+        </div>
         <div className="flex min-h-0 w-full max-w-[620px] flex-1 flex-col">
           {activeTab === 'participants' ? (
             <>
