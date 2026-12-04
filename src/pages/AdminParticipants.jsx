@@ -25,8 +25,9 @@ function ParticipantGroup({ title, sessions }) {
       </div>
       <ol className="m-0 list-none space-y-0.5 p-0">
         {uniqueSessions.map((session) => (
-          <li key={session.session_id} className="flex items-center gap-1.5 text-[10px] leading-tight text-slate-700 sm:text-xs">
+          <li key={session.session_id} className="flex justify-between items-center gap-1.5 text-[10px] leading-tight text-slate-700 sm:text-xs">
             <span className="truncate">Subject {subjectNumberByParticipant.get(session.participant_id)} (ID {session.participant_id})</span>
+            <span aria-label={session.status === 'complete' ? 'Completed' : 'In progress'} className={`h-1.5 w-1.5 shrink-0 rounded-full ${session.status === 'complete' ? 'bg-emerald-500' : 'bg-slate-300'}`} />
           </li>
         ))}
       </ol>
