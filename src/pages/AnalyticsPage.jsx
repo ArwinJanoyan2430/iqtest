@@ -14,6 +14,25 @@ function uniqueSubjects(sessions) {
   return [...sessionsByParticipant.values()]
 }
 
+function correctChoicePosition(sessionId, questionIndex) {
+  const firstQuestionInBlock = Math.floor(questionIndex / 4) * 4
+  const seedText = `${sessionId || 'local-assessment'}:${firstQuestionInBlock}`
+  let randomState = 2166136261
+  for (let index = 0; index < seedText.length; index += 1) {
+    randomState = Math.imul(randomState ^ seedText.charCodeAt(index), 16777619) >>> 0
+  }
+  randomState ||= 1
+
+  const positions = [0, 1, 2, 3]
+  for (let index = positions.length - 1; index > 0; index -= 1) {
+    randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0
+    const swapIndex = Math.floor((randomState / 0x100000000) * (index + 1))
+    ;[positions[index], positions[swapIndex]] = [positions[swapIndex], positions[index]]
+  }
+
+  return positions[questionIndex % 4]
+}
+
 export default function AnalyticsPage({ sessions, loading, error }) {
   const [selectedSessionId, setSelectedSessionId] = useState(null)
   const [sheetSyncState, setSheetSyncState] = useState({ sessionId: null, busy: false, message: '', isError: false })
@@ -135,12 +154,23 @@ export default function AnalyticsPage({ sessions, loading, error }) {
               {selected.answers?.length ? (
                 <div className="max-h-[55vh] overflow-y-auto overscroll-contain pr-1">
                   <ol className="m-0 grid list-none grid-cols-1 gap-1 p-0 sm:grid-cols-2">
-                    {selected.answers.map((answer) => (
-                      <li key={answer.questionNumber} className={`rounded-lg bg-white px-2.5 py-2 text-xs ${selected.mode === 'timed' && Number(answer.secondsSpent) >= 15 ? 'text-red-700' : 'text-slate-700'}`}>
+                    {selected.answers.map((answer) => {
+                      const isCorrect = answer.selectedChoice !== null
+                        && answer.selectedChoice !== undefined
+                        && Number(answer.selectedChoice) === correctChoicePosition(
+                          selected.session_id,
+                          Number(answer.questionNumber) - 1,
+                        )
+                      return (
+                      <li key={answer.questionNumber} className={`flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-2 text-xs ${selected.mode === 'timed' && Number(answer.secondsSpent) >= 15 ? 'text-red-700' : 'text-slate-700'}`}>
+                        <span className="min-w-0">
                         <span className="font-semibold text-slate-900">No. {answer.questionNumber}</span>
                         <span> · Answered in {answer.secondsSpent} {answer.secondsSpent === 1 ? 'second' : 'seconds'}</span>
+                        </span>
+                        {isCorrect && <svg aria-label="Correct" title="Correct" className="h-4 w-4 shrink-0 text-zinc-600" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m4 10 4 4 8-8" /></svg>}
                       </li>
-                    ))}
+                      )
+                    })}
                   </ol>
                 </div>
               ) : (
