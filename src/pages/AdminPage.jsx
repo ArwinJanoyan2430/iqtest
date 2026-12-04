@@ -35,7 +35,7 @@ export default function AdminPage() {
       return
     }
     if (username.trim().toLowerCase() !== 'admin') {
-      setErrorMessage('Invalid username or password.')
+      setErrorMessage('Wrong password.')
       return
     }
 
@@ -50,7 +50,7 @@ export default function AdminPage() {
       if (message.includes('email not confirmed')) {
         setErrorMessage('Confirm the admin account in Supabase Authentication, then try again.')
       } else if (message.includes('invalid login credentials')) {
-        setErrorMessage('Supabase could not find a matching admin account/password. Create or confirm the mapped Auth account, then set its password to match this form.')
+        setErrorMessage('Wrong password or Username.')
       } else {
         setErrorMessage(error.message)
       }
